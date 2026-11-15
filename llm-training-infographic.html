@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>How Generative AI LLMs Are Trained: Steps and Resources</title>
+    <style>
+        :root {
+            color-scheme: light
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 0;
+            line-height: 1.6;
+            color: #333;
+            background: #f7f7f7
+        }
+
+        header {
+            background: #111;
+            color: #fff;
+            padding: 40px 20px;
+            padding-top: calc(40px + env(safe-area-inset-top, 0px));
+            text-align: center
+        }
+
+        header h1 {
+            margin: 0 0 8px
+        }
+
+        header p {
+            margin: 0;
+            color: #ddd
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            padding: 40px 20px;
+            background: #fff
+        }
+
+        h2 {
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+            margin-top: 44px
+        }
+
+        h2:first-child {
+            margin-top: 0
+        }
+
+        h3 {
+            margin: 0 0 6px
+        }
+
+        .lede {
+            font-size: 18px
+        }
+
+        .badge {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 10px;
+            color: #fff;
+            vertical-align: middle;
+            margin-right: 4px
+        }
+
+        .d {
+            background: #1f6fc5
+        }
+
+        .e {
+            background: #c4601a
+        }
+
+        .n {
+            background: #777
+        }
+
+        .legend {
+            font-size: 14px;
+            color: #555;
+            background: #f7f7f7;
+            border-left: 4px solid #4da3ff;
+            padding: 10px 14px;
+            margin: 16px 0
+        }
+
+        .flow {
+            list-style: none;
+            padding: 0;
+            margin: 20px 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            counter-reset: s
+        }
+
+        .flow li {
+            counter-increment: s;
+            position: relative;
+            border: 1px solid #ddd;
+            border-top: 6px solid #1f6fc5;
+            border-radius: 10px;
+            padding: 16px;
+            background: #fff
+        }
+
+        .flow li:nth-child(n+4) {
+            border-top-color: #c4601a
+        }
+
+        .flow li:before {
+            content: counter(s);
+            position: absolute;
+            top: -16px;
+            right: 12px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #111;
+            color: #fff;
+            font-weight: bold;
+            text-align: center;
+            line-height: 30px
+        }
+
+        .flow .ic {
+            font-size: 30px
+        }
+
+        .flow b {
+            display: block;
+            margin: 4px 0
+        }
+
+        .flow span.s {
+            font-size: 14px;
+            color: #444;
+            display: block
+        }
+
+        .flow small {
+            display: block;
+            margin-top: 8px;
+            font-size: 12.5px;
+            color: #666
+        }
+
+        .phase {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            font-size: 14px;
+            font-weight: bold
+        }
+
+        .phase i {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+            vertical-align: -2px;
+            margin-right: 6px
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-top: 16px
+        }
+
+        .card {
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 16px;
+            background: #fff
+        }
+
+        .card .ic {
+            font-size: 34px
+        }
+
+        .card h3 {
+            font-size: 18px
+        }
+
+        .card p {
+            font-size: 14.5px;
+            margin: 6px 0
+        }
+
+        .card .big {
+            font-size: 15px;
+            background: #f1f1f1;
+            padding: 8px 10px;
+            border-radius: 6px;
+            margin-top: 8px
+        }
+
+        .scroll {
+            overflow-x: auto
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 820px;
+            font-size: 14px
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+            vertical-align: top
+        }
+
+        th {
+            background: #f1f1f1
+        }
+
+        .bars {
+            margin: 16px 0
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 190px 1fr;
+            gap: 12px;
+            align-items: center;
+            margin: 8px 0;
+            font-size: 14px
+        }
+
+        .track {
+            background: #f1f1f1;
+            border-radius: 6px;
+            height: 30px;
+            position: relative
+        }
+
+        .fill {
+            height: 100%;
+            border-radius: 6px;
+            background: #4da3ff;
+            min-width: 4px
+        }
+
+        .fill.hi {
+            background: #e8833a
+        }
+
+        .val {
+            position: absolute;
+            left: 10px;
+            top: 0;
+            line-height: 30px;
+            font-weight: bold;
+            font-size: 13px;
+            color: #111;
+            mix-blend-mode: normal
+        }
+
+        @media(max-width:600px) {
+            .row {
+                grid-template-columns: 1fr;
+                gap: 4px
+            }
+        }
+
+        .take {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px
+        }
+
+        .take div {
+            background: #111;
+            color: #fff;
+            border-radius: 10px;
+            padding: 18px
+        }
+
+        .take b {
+            color: #4da3ff;
+            display: block;
+            margin-bottom: 4px
+        }
+
+        .src {
+            font-size: 13.5px
+        }
+
+        .src li {
+            margin: 4px 0
+        }
+
+        .back {
+            text-align: center;
+            margin-top: 40px
+        }
+
+        .back a {
+            text-decoration: none;
+            color: #4da3ff;
+            font-weight: bold
+        }
+
+        a {
+            color: #1f6fc5
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>How Generative AI LLMs Are Trained</h1>
+        <p>From raw data to deployment: the steps, the resources, and what they cost</p>
+    </header>
+
+    <div class="container">
+
+        <p class="lede">A large language model (LLM) is not “installed”; it is built through a long pipeline that
+            consumes enormous amounts of data, computing power, electricity, and time. This infographic walks through
+            that pipeline and compares real, publicly documented examples.</p>
+        <div class="legend"><b>How to read the numbers:</b> <span class="badge d">DISCLOSED</span> published by the
+            developer &nbsp; <span class="badge e">ESTIMATE</span> outside researchers’ calculation &nbsp; <span
+                class="badge n">NOT DISCLOSED</span> not published. Many companies keep training details private, so
+            figures from different sources use different methods and should be compared with care.</div>
+
+        <h2>1. The Training Pipeline</h2>
+        <div class="phase"><span><i style="background:#1f6fc5"></i>Build the base model</span><span><i
+                    style="background:#c4601a"></i>Shape, test, and serve it</span></div>
+        <ol class="flow">
+            <li><span class="ic" aria-hidden="true">🌐</span><b>Data collection</b><span class="s">Gather text, code,
+                    and other content: public web pages, books, licensed data, human-written examples, and synthetic
+                    data made by other models.</span><small>Resource: <b style="display:inline">data</b></small></li>
+            <li><span class="ic" aria-hidden="true">🧹</span><b>Cleaning &amp; tokenizing</b><span class="s">Filter
+                    low-quality and duplicate text, remove unwanted content, and split text into tokens (word pieces)
+                    the model can read.</span><small>Quality matters as much as quantity</small></li>
+            <li><span class="ic" aria-hidden="true">🧠</span><b>Pre-training</b><span class="s">The model reads
+                    trillions of tokens and learns to predict the next one. This builds general language, knowledge, and
+                    reasoning ability.</span><small>Most of the compute, energy, and time</small></li>
+            <li><span class="ic" aria-hidden="true">📝</span><b>Supervised fine-tuning</b><span class="s">Train on
+                    curated examples of good instructions and answers so the model follows requests instead of just
+                    continuing text.</span><small>Far smaller than pre-training</small></li>
+            <li><span class="ic" aria-hidden="true">🧭</span><b>Alignment</b><span class="s">Use human or AI feedback
+                    (RLHF, preference tuning, rule-based methods such as Constitutional AI) to make answers helpful,
+                    honest, and safer.</span><small>Needs people and extra compute</small></li>
+            <li><span class="ic" aria-hidden="true">🧪</span><b>Evaluation &amp; safety testing</b><span class="s">Test
+                    on benchmarks and probe for risks with red teams before release. Weak spots send the model back for
+                    more training.</span><small>Repeated throughout</small></li>
+            <li><span class="ic" aria-hidden="true">🚀</span><b>Deployment</b><span class="s">Serve the model to users
+                    on GPU clusters, monitor it, and update it. Running it every day (inference) is an ongoing
+                    cost.</span><small>Estimates suggest serving can eventually rival training energy</small></li>
+        </ol>
+
+        <h2>2. The Four Key Resources</h2>
+        <div class="cards">
+            <div class="card"><span class="ic" aria-hidden="true">🗄️</span>
+                <h3>Data</h3>
+                <p>Sets what the model can know. Larger, cleaner, more varied data generally improves capability, and
+                    curation can matter as much as volume.</p>
+                <div class="big">Llama 3.1: 15T+ tokens<br>DeepSeek-V3: 14.8T tokens</div>
+            </div>
+            <div class="card"><span class="ic" aria-hidden="true">🖥️</span>
+                <h3>Compute</h3>
+                <p>Thousands of GPUs or TPUs run in parallel. More compute lets teams train bigger models on more data,
+                    and it is the largest driver of cost.</p>
+                <div class="big">Llama 3.1 405B: ~16,000 H100 GPUs<br>DeepSeek-V3: 2,048 H800 GPUs</div>
+            </div>
+            <div class="card"><span class="ic" aria-hidden="true">⚡</span>
+                <h3>Energy</h3>
+                <p>GPUs and cooling draw massive power for weeks. Energy is a small share of total cost but a large
+                    environmental and infrastructure issue.</p>
+                <div class="big">GPT-3: ~1,287 MWh<br>Llama 3.1 405B: ~8,930 t CO₂e</div>
+            </div>
+            <div class="card"><span class="ic" aria-hidden="true">⏱️</span>
+                <h3>Time</h3>
+                <p>Pre-training takes weeks to months, and each failed run or restart adds delay. Faster hardware and
+                    smarter software shorten it.</p>
+                <div class="big">DeepSeek-V3: under 2 months (pre-training)<br>GPT-4: ~90–100 days (reported)</div>
+            </div>
+        </div>
+
+        <h2>3. Real Examples: Resources and Costs</h2>
+        <div class="scroll">
+            <table>
+                <tr>
+                    <th>Model</th>
+                    <th>Data</th>
+                    <th>Compute</th>
+                    <th>Time</th>
+                    <th>Energy / emissions</th>
+                    <th>Cost</th>
+                </tr>
+                <tr>
+                    <td><b>GPT-3</b><br>OpenAI, 2020</td>
+                    <td>175B parameters; ~300B tokens</td>
+                    <td>Not the focus here</td>
+                    <td>—</td>
+                    <td><span class="badge e">ESTIMATE</span> ~1,287 MWh; ~552 t CO₂e</td>
+                    <td><span class="badge e">ESTIMATE</span> ~$4.3M compute</td>
+                </tr>
+                <tr>
+                    <td><b>GPT-4</b><br>OpenAI, 2023</td>
+                    <td><span class="badge n">NOT DISCLOSED</span></td>
+                    <td><span class="badge e">ESTIMATE</span> ~2.1×10²⁵ FLOP; leaks say ~25,000 A100 GPUs (unverified)
+                    </td>
+                    <td>~90–100 days (leaked, unverified)</td>
+                    <td><span class="badge e">ESTIMATE</span> ~52–62 GWh (based on leaked figures)</td>
+                    <td><span class="badge e">ESTIMATE</span> ~$78M compute (Stanford AI Index / Epoch AI). CEO said
+                        “more than $100 million.”</td>
+                </tr>
+                <tr>
+                    <td><b>Claude</b><br>Anthropic</td>
+                    <td>Proprietary mix of public web data, third-party data, contractor/labeling data, user data, and
+                        synthetic data</td>
+                    <td><span class="badge n">NOT DISCLOSED</span> (Epoch imputes ~1.6×10²⁵ FLOP for Claude 3 Opus)</td>
+                    <td><span class="badge n">NOT DISCLOSED</span></td>
+                    <td><span class="badge n">NOT DISCLOSED</span></td>
+                    <td>CEO statements: Claude 3.5 Sonnet cost “a few tens of millions”; 2024 models broadly ~$100M,
+                        ±2–3×</td>
+                </tr>
+                <tr>
+                    <td><b>Llama 3.1 405B</b><br>Meta, 2024</td>
+                    <td><span class="badge d">DISCLOSED</span> 15T+ tokens</td>
+                    <td><span class="badge d">DISCLOSED</span> 30.84M H100 GPU-hours; ~16,000 GPUs; ~3.8×10²⁵ FLOP
+                        (Epoch)</td>
+                    <td>~80 days if run on 16,000 GPUs (my calculation)</td>
+                    <td><span class="badge d">DISCLOSED</span> 8,930 t CO₂e (location-based); ~21.6 GWh GPU power alone
+                        (my calculation)</td>
+                    <td><span class="badge e">ESTIMATE</span> ~$170M (AI Index / Epoch)</td>
+                </tr>
+                <tr>
+                    <td><b>DeepSeek-V3</b><br>DeepSeek, 2024</td>
+                    <td><span class="badge d">DISCLOSED</span> 14.8T tokens; 671B-parameter mixture-of-experts (37B
+                        active)</td>
+                    <td><span class="badge d">DISCLOSED</span> 2,048 H800 GPUs; 2.788M GPU-hours</td>
+                    <td><span class="badge d">DISCLOSED</span> under 2 months (pre-training)</td>
+                    <td>Not reported</td>
+                    <td><span class="badge d">DISCLOSED</span> $5.576M at an assumed $2 per GPU-hour. Excludes research
+                        and staff costs.</td>
+                </tr>
+            </table>
+        </div>
+
+        <h3 style="margin-top:28px">Estimated compute cost of the final training run (US$ millions)</h3>
+        <div class="bars" role="img"
+            aria-label="Bar chart of estimated training compute cost: GPT-3 4.3 million, Llama 2 70B 3 million, DeepSeek-V3 5.6 million, GPT-4 78 million, Llama 3.1 405B 170 million, Gemini Ultra 191 million dollars">
+            <div class="row"><span>Llama 2 70B (2023)</span>
+                <div class="track">
+                    <div class="fill" style="width:1.6%"></div><span class="val"
+                        style="left:calc(1.6% + 10px)">$3M</span>
+                </div>
+            </div>
+            <div class="row"><span>GPT-3 (2020)</span>
+                <div class="track">
+                    <div class="fill" style="width:2.3%"></div><span class="val"
+                        style="left:calc(2.3% + 10px)">$4.3M</span>
+                </div>
+            </div>
+            <div class="row"><span>DeepSeek-V3 (2024)*</span>
+                <div class="track">
+                    <div class="fill" style="width:2.9%"></div><span class="val"
+                        style="left:calc(2.9% + 10px)">$5.6M</span>
+                </div>
+            </div>
+            <div class="row"><span>GPT-4 (2023)</span>
+                <div class="track">
+                    <div class="fill hi" style="width:41%"></div><span class="val"
+                        style="left:calc(41% + 10px)">$78M</span>
+                </div>
+            </div>
+            <div class="row"><span>Llama 3.1 405B (2024)</span>
+                <div class="track">
+                    <div class="fill hi" style="width:89%"></div><span class="val"
+                        style="left:calc(89% + 10px)">$170M</span>
+                </div>
+            </div>
+            <div class="row"><span>Gemini Ultra (2023–24)</span>
+                <div class="track">
+                    <div class="fill hi" style="width:100%"></div><span class="val"
+                        style="left:calc(100% - 70px)">$191M</span>
+                </div>
+            </div>
+        </div>
+        <p class="src">*DeepSeek’s figure is its own rental-price calculation; the others are Stanford AI Index / Epoch
+            AI estimates and use a different method, so the comparison is approximate. Claude is not shown because
+            Anthropic has not published a figure.</p>
+
+        <h2>4. Why Each Resource Matters</h2>
+        <div class="take">
+            <div><b>Compute drives cost</b>Hardware and cloud time are the biggest line item. Epoch AI estimates
+                frontier training costs have grown roughly 2.4× per year, and the largest runs could pass $1 billion
+                around 2027 if the trend continues.</div>
+            <div><b>Data drives capability</b>Both Llama 3.1 and DeepSeek-V3 trained on nearly 15 trillion tokens. Data
+                quality, filtering, and mix shape what a model is good at.</div>
+            <div><b>Efficiency changes the math</b>DeepSeek-V3’s mixture-of-experts design activates only 37B of 671B
+                parameters per token, one reason its reported cost is far lower. Its figure excludes research and staff
+                costs.</div>
+            <div><b>Energy and time are limits</b>Training can draw tens of gigawatt-hours and takes months, so power
+                supply, cooling, and chip availability can limit who can train frontier models.</div>
+        </div>
+
+        <h2>Sources</h2>
+        <ol class="src">
+            <li>Stanford HAI. <i>AI Index Report</i> (2024, 2025), training-cost estimates developed with Epoch AI. <a
+                    href="https://hai.stanford.edu/ai-index/2024-ai-index-report">hai.stanford.edu</a></li>
+            <li>Epoch AI. “How much does it cost to train frontier AI models?” <a
+                    href="https://epoch.ai/publications/how-much-does-it-cost-to-train-frontier-ai-models">epoch.ai</a>;
+                and “Models over 10²⁵ FLOP.” <a href="https://epoch.ai/data-insights/models-over-1e25-flop">epoch.ai</a>
+            </li>
+            <li>Meta. <i>Llama 3.1 Model Card</i> (2024): GPU hours, tokens, emissions. As reproduced at <a
+                    href="https://docs.api.nvidia.com/nim/reference/meta-llama-3_1-70b">NVIDIA NIM docs</a>.</li>
+            <li>DeepSeek-AI. <i>DeepSeek-V3 Technical Report</i> (2024). <a
+                    href="https://arxiv.org/abs/2412.19437">arXiv:2412.19437</a></li>
+            <li>Patterson, D., et al. (2021). Carbon emissions and large neural network training (GPT-3 energy). <a
+                    href="https://arxiv.org/abs/2104.10350">arXiv:2104.10350</a></li>
+            <li>Ludvigsen, K. G. A. (2023). The carbon footprint of GPT-4 (estimate from unverified leaks). <a
+                    href="https://towardsdatascience.com/the-carbon-footprint-of-gpt-4-d6c676eb21ae">Towards Data
+                    Science</a></li>
+            <li>Anthropic. Transparency Hub, model reports (training data description). <a
+                    href="https://www.anthropic.com/transparency">anthropic.com/transparency</a></li>
+            <li>The Decoder. Dario Amodei on training costs (<a
+                    href="https://the-decoder.com/anthropic-ceo-believes-leading-ai-models-will-soon-cost-up-to-ten-billion-dollars/">2024
+                    interview</a>; <a
+                    href="https://the-decoder.com/anthropic-ceo-addresses-claude-sonnet-rumors-and-puts-deepseek-progress-in-perspective/">Claude
+                    3.5 Sonnet</a>).</li>
+        </ol>
+
+        <div class="back"><a href="index.html">← Back to Portfolio</a></div>
+    </div>
+</body>
+
+</html>
