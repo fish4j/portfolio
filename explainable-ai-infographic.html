@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Explainable AI: Making LLM Decisions Understandable</title>
+<style>
+:root{color-scheme:light}
+body{font-family:Arial,Helvetica,sans-serif;margin:0;line-height:1.6;color:#333;background:#f7f7f7}
+header{background:#111;color:#fff;padding:40px 20px;padding-top:calc(40px + env(safe-area-inset-top,0px));text-align:center}
+header h1{margin:0 0 8px}header p{margin:0;color:#ddd}
+.container{max-width:1000px;margin:auto;padding:40px 20px;background:#fff}
+h2{border-bottom:2px solid #eee;padding-bottom:10px;margin-top:44px}
+h2:first-child{margin-top:0}
+h3{margin:0 0 6px;font-size:18px}
+.lede{font-size:18px}
+.def{background:#111;color:#fff;border-radius:10px;padding:18px 22px;margin:18px 0;font-size:17px}
+.def b{color:#4da3ff}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:16px}
+.card{border:1px solid #ddd;border-top:6px solid #1f6fc5;border-radius:10px;padding:16px;background:#fff}
+.card.o{border-top-color:#c4601a}
+.card .ic{font-size:30px}
+.card p{font-size:14.5px;margin:6px 0}
+.ev{font-size:13px;background:#f1f1f1;border-radius:6px;padding:8px 10px;margin-top:8px;color:#333}
+.steps{list-style:none;padding:0;margin:16px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;counter-reset:s}
+.steps li{counter-increment:s;position:relative;background:#f1f1f1;border-radius:10px;padding:14px 16px 14px 52px;font-size:14.5px}
+.steps li:before{content:counter(s);position:absolute;left:14px;top:14px;width:28px;height:28px;border-radius:50%;background:#111;color:#fff;font-weight:bold;text-align:center;line-height:28px}
+.steps b{display:block}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:700px;font-size:14px}
+th,td{border:1px solid #ddd;padding:10px;text-align:left;vertical-align:top}
+th{background:#f1f1f1}
+.callout{border-left:4px solid #4da3ff;background:#f7f7f7;padding:12px 16px;margin:18px 0}
+.ladder{display:flex;flex-direction:column;gap:10px;margin:18px 0}
+.rung{display:grid;grid-template-columns:150px 1fr;border-radius:10px;overflow:hidden;border:1px solid #ddd}
+.rung .l{color:#fff;font-weight:bold;padding:12px;font-size:14px;display:flex;align-items:center}
+.rung .t{padding:12px 14px;font-size:14.5px;background:#fff}
+.axis{display:flex;justify-content:space-between;font-size:12.5px;color:#555;font-weight:bold}
+@media(max-width:600px){.rung{grid-template-columns:1fr}}
+.src{font-size:13.5px}.src li{margin:4px 0}
+.back{text-align:center;margin-top:40px}.back a{text-decoration:none;color:#4da3ff;font-weight:bold}
+a{color:#1f6fc5}
+</style>
+</head>
+<body>
+<header>
+<h1>Explainable AI: Making LLM Decisions Understandable</h1>
+<p>Why it matters, what makes it hard, how models are validated, and what GPT, Claude, Gemini, and Llama teams are doing about it</p>
+</header>
+
+<div class="container">
+
+<div class="def"><b>Explainable AI (XAI)</b> is the set of methods that help people understand <i>why</i> an AI system produced a particular output, so its behavior can be checked, trusted, challenged, and improved. <b>Interpretability</b> goes a step deeper: understanding the model’s internal workings.</div>
+<p class="lede">Large language models (LLMs) write, reason, and answer questions, yet even their builders cannot fully explain how a given answer was produced. This infographic maps that gap and the tools used to narrow it.</p>
+
+<h2>1. Why Transparency Matters</h2>
+<div class="cards">
+<div class="card"><span class="ic" aria-hidden="true">🤝</span><h3>Trust</h3><p>People rely on AI more appropriately when they can see when and why it is likely to be right or wrong.</p></div>
+<div class="card"><span class="ic" aria-hidden="true">⚖️</span><h3>Accountability</h3><p>In areas like hiring, lending, health, and law, decisions must be explainable to the people they affect and to auditors.</p></div>
+<div class="card"><span class="ic" aria-hidden="true">🛡️</span><h3>Safety &amp; debugging</h3><p>Understanding why a model hallucinates, refuses, or can be jailbroken is the first step toward fixing it.</p></div>
+<div class="card"><span class="ic" aria-hidden="true">📜</span><h3>Compliance</h3><p>Regulators now expect documentation and transparency, for example under the EU AI Act and the NIST AI Risk Management Framework.</p></div>
+</div>
+
+<h2>2. Challenges in Explainability</h2>
+<div class="cards">
+<div class="card o"><span class="ic" aria-hidden="true">🧮</span><h3>Scale &amp; complexity</h3><p>Billions of numeric weights interact in ways no person can read directly. Concepts are spread across many neurons.</p><div class="ev">Llama 3.1: 405B parameters. DeepSeek-V3: 671B.</div></div>
+<div class="card o"><span class="ic" aria-hidden="true">🔒</span><h3>Opaque, closed models</h3><p>GPT, Claude, and Gemini weights are not public, so outsiders must rely on what developers disclose. Training-data sources are often undisclosed.</p><div class="ev">Anthropic lists licensed-data sources as not publicly disclosed.</div></div>
+<div class="card o"><span class="ic" aria-hidden="true">🎭</span><h3>Explanations can be unfaithful</h3><p>A model’s written reasoning may not match what actually drove its answer.</p><div class="ev">When hints influenced answers, Claude 3.7 Sonnet mentioned them 25% of the time, DeepSeek-R1 39%.</div></div>
+<div class="card o"><span class="ic" aria-hidden="true">🔬</span><h3>Tools see only part</h3><p>Interpretability methods are early. They reveal a slice of the computation and can introduce their own artifacts.</p><div class="ev">Anthropic: its method captures only a fraction of the computation, even on short prompts.</div></div>
+<div class="card o"><span class="ic" aria-hidden="true">🏛️</span><h3>Regulation in flux</h3><p>Rules are arriving in stages and differ by region, so “explainable enough” is still being defined.</p><div class="ev">EU AI Act: general-purpose AI duties since Aug 2025; high-risk system rules delayed to Dec 2027.</div></div>
+</div>
+
+<h2>3. Validation &amp; Performance Metrics</h2>
+<p>Because we cannot fully see inside the model, we test its behavior from the outside, repeatedly and across many dimensions. Good validation turns “it seems to work” into evidence.</p>
+<ol class="steps">
+<li><b>Test</b>Run benchmarks and realistic tasks, including edge cases.</li>
+<li><b>Measure</b>Score several metrics, not just accuracy.</li>
+<li><b>Stress-test</b>Red-team for jailbreaks, bias, and harmful output.</li>
+<li><b>Document &amp; monitor</b>Publish model or system cards and track behavior after launch.</li>
+</ol>
+<div class="scroll"><table>
+<tr><th>Metric</th><th>Question it answers</th><th>Why it builds trust / example</th></tr>
+<tr><td><b>Accuracy</b></td><td>Is the answer correct?</td><td>Benchmarks such as MMLU. Meta reports 85.2 for Llama 3.1 405B (5-shot, base model).</td></tr>
+<tr><td><b>Calibration</b></td><td>Does confidence match correctness?</td><td>Lets users know when to double-check. Part of Stanford’s HELM.</td></tr>
+<tr><td><b>Robustness</b></td><td>Does it hold up when wording changes?</td><td>HELM perturbs inputs (typos, casing) and measures the drop in accuracy.</td></tr>
+<tr><td><b>Fairness, bias, toxicity</b></td><td>Does it treat groups equitably and avoid harmful content?</td><td>Three more of HELM’s seven metrics, alongside efficiency.</td></tr>
+<tr><td><b>Safety testing</b></td><td>Can it be misused?</td><td>Meta’s CyberSecEval and Llama Guard; red-team exercises before release.</td></tr>
+<tr><td><b>Explanation faithfulness</b></td><td>Does the stated reasoning reflect the real cause?</td><td>Anthropic’s hint test (25% / 39%) shows why explanations themselves must be validated.</td></tr>
+</table></div>
+<div class="callout"><b>How this builds trust:</b> No single number is enough. Using several metrics exposes trade-offs (for example, accuracy versus fairness or cost), and publishing the method lets others check the claims. That is accountability in practice.</div>
+
+<h2>4. Current Solutions &amp; Techniques</h2>
+<div class="axis"><span>Looking from the outside</span><span>Looking inside the model</span></div>
+<div class="ladder">
+<div class="rung"><div class="l" style="background:#1f6fc5">1. Documentation</div><div class="t">Model cards, system cards, and responsible-use guides describe capabilities, limits, data, and safety testing.</div></div>
+<div class="rung"><div class="l" style="background:#3b86d4">2. Behavioral testing</div><div class="t">Benchmarks, red-teaming, and safety classifiers (such as Llama Guard) check what the model does.</div></div>
+<div class="rung"><div class="l" style="background:#c4601a">3. Post-hoc explanations</div><div class="t">Methods like LIME and SHAP estimate which inputs mattered. Chain-of-thought lets reasoning models “show their work” (with the faithfulness caveat above).</div></div>
+<div class="rung"><div class="l" style="background:#9c4a12">4. Mechanistic interpretability</div><div class="t">Sparse autoencoders and circuit tracing look for the concepts and steps inside the network itself.</div></div>
+</div>
+<div class="cards">
+<div class="card"><h3>Anthropic (Claude)</h3><p><b>Circuit tracing</b> builds “attribution graphs” of the steps behind an output, studied on Claude 3.5 Haiku. The tools were open-sourced in 2025. Anthropic also studies chain-of-thought faithfulness and publishes model reports.</p></div>
+<div class="card"><h3>OpenAI (GPT)</h3><p>Trained a <b>16-million-feature sparse autoencoder</b> on GPT-4 activations to extract human-readable concepts, and uses sparse autoencoders and chain-of-thought inspection to study misaligned behavior. Many features remain hard to interpret.</p></div>
+<div class="card"><h3>Google DeepMind (Gemini)</h3><p>Released <b>Gemma Scope 2</b> (Dec 2025), open sparse autoencoders and transcoders for all Gemma 3 sizes (270M–27B). These cover Google’s open Gemma models, not Gemini itself.</p></div>
+<div class="card"><h3>Meta (Llama)</h3><p>Takes an <b>open-weights</b> approach: published model cards and research papers, a Responsible Use Guide, and safety tools (Llama Guard 3, Prompt Guard, CyberSecEval) so outsiders can inspect and test.</p></div>
+</div>
+
+<h2>About This Infographic</h2>
+<p>This graphic explains that explainable AI aims to make an AI system’s outputs understandable, which matters for trust, accountability, safety, and compliance. It shows why this is hard for LLMs: they are enormous, the leading models are closed, their written reasoning is not always faithful to what drove the answer, and today’s interpretability tools reveal only part of what happens inside. Because we cannot yet fully see inside, validation fills the gap. Testing accuracy, calibration, robustness, fairness, and safety, then documenting the results, gives evidence of reliability even when internal workings stay opaque. Leading labs are tackling the problem from both sides: openness and testing from the outside, and interpretability research from the inside.</p>
+<p>The design moves from “why” to “what’s hard” to “how we check” to “what’s being done,” so a non-expert can follow the logic. Blue marks outside-in methods and orange marks challenges and inside-out methods, and the ladder shows how deep each approach looks. Each claim is tied to a specific, citable example, and the page notes where evidence is limited. This topic matters because AI is moving into decisions that affect people, and real trust comes from combining explanation, measurement, and honest limits rather than from any one of them alone.</p>
+
+<h2>Sources</h2>
+<ol class="src">
+<li>Anthropic. “Open-sourcing circuit tracing tools” (2025). <a href="https://www.anthropic.com/research/open-source-circuit-tracing">anthropic.com</a>; Ameisen et al., <i>Circuit Tracing</i> (2025). <a href="https://transformer-circuits.pub/2025/attribution-graphs/methods.html">transformer-circuits.pub</a></li>
+<li>Anthropic. “Reasoning models don’t always say what they think” (2025). <a href="https://www.anthropic.com/research/reasoning-models-dont-say-think">anthropic.com</a>; Chen et al. <a href="https://arxiv.org/abs/2505.05410">arXiv:2505.05410</a></li>
+<li>Anthropic. Transparency Hub (training-data description). <a href="https://www.anthropic.com/transparency">anthropic.com/transparency</a>; Stanford CRFM, Foundation Model Transparency Index, Anthropic report (Dec 2025). <a href="https://crfm.stanford.edu/fmti/December-2025/company-reports/Anthropic_FinalReport_FMTI2025.html">crfm.stanford.edu</a></li>
+<li>OpenAI. “Extracting concepts from GPT-4” (2024). <a href="https://openai.com/index/extracting-concepts-from-gpt-4/">openai.com</a>; Gao et al. <a href="https://arxiv.org/abs/2406.04093">arXiv:2406.04093</a></li>
+<li>OpenAI. Research on emergent misalignment, using sparse autoencoders on GPT-4o and chain-of-thought inspection (2025). <a href="https://openai.com/index/emergent-misalignment/">openai.com</a></li>
+<li>Google DeepMind. “Gemma Scope 2” (Dec 19, 2025). <a href="https://deepmind.google/blog/gemma-scope-2-helping-the-ai-safety-community-deepen-understanding-of-complex-language-model-behavior">deepmind.google</a>; Lieberum et al., Gemma Scope. <a href="https://arxiv.org/abs/2408.05147">arXiv:2408.05147</a></li>
+<li>Meta AI. Llama 3.1 responsibility post. <a href="https://ai.meta.com/blog/meta-llama-3-1-ai-responsibility/">ai.meta.com</a>; Llama 3 responsibility post. <a href="https://ai.meta.com/blog/meta-llama-3-meta-ai-responsibility/">ai.meta.com</a>; Purple Llama. <a href="https://about.fb.com/news/2023/12/purple-llama-safe-responsible-ai-development/">about.fb.com</a></li>
+<li>Liang, P., et al. (2023). Holistic Evaluation of Language Models (HELM). <a href="https://arxiv.org/abs/2211.09110">arXiv:2211.09110</a></li>
+<li>Future of Privacy Forum. “The AI Act implementation timeline: what changes under the AI Omnibus?” <a href="https://fpf.org/blog/the-ai-act-implementation-timeline-what-changes-under-the-ai-omnibus">fpf.org</a></li>
+<li>Ribeiro, M., et al. (2016). LIME. <a href="https://arxiv.org/abs/1602.04938">arXiv:1602.04938</a>; Lundberg, S., &amp; Lee, S.-I. (2017). SHAP. <a href="https://arxiv.org/abs/1705.07874">arXiv:1705.07874</a></li>
+<li>NIST. AI Risk Management Framework. <a href="https://www.nist.gov/itl/ai-risk-management-framework">nist.gov</a></li>
+</ol>
+
+<div class="back"><a href="index.html">← Back to Portfolio</a></div>
+</div>
+</body>
+</html>
