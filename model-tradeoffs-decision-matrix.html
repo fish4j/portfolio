@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Choosing Pre-trained Models: Size, Accuracy, Speed, and Explainability</title>
+    <style>
+        :root {
+            color-scheme: light
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 0;
+            line-height: 1.6;
+            color: #333;
+            background: #f7f7f7
+        }
+
+        header {
+            background: #111;
+            color: #fff;
+            padding: 40px 20px;
+            padding-top: calc(40px + env(safe-area-inset-top, 0px));
+            text-align: center
+        }
+
+        header h1 {
+            margin: 0 0 8px
+        }
+
+        header p {
+            margin: 0;
+            color: #ddd
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            padding: 40px 20px;
+            background: #fff
+        }
+
+        h2 {
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+            margin-top: 44px
+        }
+
+        h2:first-child {
+            margin-top: 0
+        }
+
+        h3 {
+            margin: 22px 0 6px;
+            font-size: 18px
+        }
+
+        .scroll {
+            overflow-x: auto
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            margin-top: 12px
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+            vertical-align: top
+        }
+
+        th {
+            background: #f1f1f1
+        }
+
+        .m {
+            min-width: 900px
+        }
+
+        .s {
+            min-width: 700px
+        }
+
+        tr.dom td {
+            background: #111;
+            color: #fff;
+            font-weight: bold;
+            letter-spacing: .04em
+        }
+
+        tr.ref td {
+            color: #666;
+            background: #fafafa
+        }
+
+        .chip {
+            display: inline-block;
+            font-size: 12px;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-bottom: 3px;
+            white-space: nowrap
+        }
+
+        .g {
+            background: #dff3e4;
+            color: #1b6b34
+        }
+
+        .y {
+            background: #fff1cc;
+            color: #7a5a00
+        }
+
+        .r {
+            background: #fbdcdc;
+            color: #9b2222
+        }
+
+        .note {
+            font-size: 13.5px;
+            color: #555
+        }
+
+        .legend {
+            background: #f7f7f7;
+            border-left: 4px solid #4da3ff;
+            padding: 10px 14px;
+            margin: 16px 0;
+            font-size: 14px
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+            margin-top: 14px
+        }
+
+        .card {
+            border: 1px solid #ddd;
+            border-top: 6px solid #1f6fc5;
+            border-radius: 10px;
+            padding: 16px;
+            background: #fff;
+            font-size: 14.5px
+        }
+
+        .card.v {
+            border-top-color: #c4601a
+        }
+
+        .card.t {
+            border-top-color: #2f8a4b
+        }
+
+        .card h3 {
+            margin: 0 0 6px
+        }
+
+        .card b.p {
+            color: #1b6b34
+        }
+
+        .card b.c {
+            color: #9b2222
+        }
+
+        .gain {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+            margin-top: 14px
+        }
+
+        .gain div {
+            background: #111;
+            color: #fff;
+            border-radius: 10px;
+            padding: 14px 16px;
+            font-size: 14px
+        }
+
+        .gain b {
+            display: block;
+            color: #4da3ff;
+            font-size: 15px;
+            margin-bottom: 4px
+        }
+
+        .callout {
+            border-left: 4px solid #4da3ff;
+            background: #f7f7f7;
+            padding: 12px 16px;
+            margin: 18px 0
+        }
+
+        .src {
+            font-size: 13.5px
+        }
+
+        .src li {
+            margin: 4px 0
+        }
+
+        .back {
+            text-align: center;
+            margin-top: 40px
+        }
+
+        .back a {
+            text-decoration: none;
+            color: #4da3ff;
+            font-weight: bold
+        }
+
+        a {
+            color: #1f6fc5
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Choosing Pre-trained Models</h1>
+        <p>Trade-offs between size, accuracy, speed, and explainability across NLP/Generative AI, Vision, and Tabular
+            data</p>
+    </header>
+
+    <div class="container">
+
+        <h2>Introduction</h2>
+        <p>Pre-trained models let teams start from a model that already learned from huge amounts of data. But “best”
+            depends on the job. A bigger model usually scores higher, yet it needs more memory, runs slower, costs more
+            energy, and is often harder to explain. Explainability matters because people must be able to check,
+            justify, and challenge a model’s decisions, especially in regulated or high-stakes settings. This page
+            compares six popular models across three domains and turns the findings into a decision matrix.</p>
+
+        <h2>Methodology</h2>
+        <p><b>Selection.</b> I chose models that are widely used, have public documentation, and show a clear
+            size-versus-performance choice within their domain: <b>DistilBERT</b> and <b>Llama 3.1 8B</b>
+            (NLP/Generative AI), <b>MobileNetV3-Large</b> and <b>EfficientNet-B0</b> (Vision), and <b>TabPFN</b> and
+            <b>XGBoost</b> (Tabular). Larger siblings (BERT-base, Llama 3.1 70B and 405B, EfficientNet-B7) are included
+            as reference points. XGBoost is not pre-trained; it is the standard baseline that TabPFN is measured
+            against.</p>
+        <p><b>Data.</b> Size (parameters), accuracy, and speed come from the original papers and official model
+            documentation: the DistilBERT paper, Meta’s Llama 3.1 model card, PyTorch’s torchvision model table, and the
+            TabPFN Nature paper and technical report (full list below). Where a number is my own arithmetic, it is
+            marked <i>calc</i>.</p>
+        <div class="legend"><b>Reading the numbers:</b> accuracy uses each domain’s own benchmark (GLUE for BERT-family,
+            MMLU for Llama, ImageNet top-1 for vision), so scores are <u>not</u> comparable across domains. Speed is
+            reported as measured time where available, otherwise as compute (GFLOPs) or qualitative notes. Chip colors
+            are my <u>relative</u> ratings within this set: <span class="chip g">favorable</span> <span
+                class="chip y">moderate</span> <span class="chip r">costly or limited</span>. Each chip also carries a
+            word label, so color is never the only signal.</div>
+
+        <h2>The Data</h2>
+        <div class="scroll">
+            <table class="s">
+                <tr>
+                    <th>Model</th>
+                    <th>Size (parameters)</th>
+                    <th>Weights memory (calc)</th>
+                    <th>Accuracy (benchmark)</th>
+                    <th>Speed</th>
+                </tr>
+                <tr class="dom">
+                    <td colspan="5">📝 NLP / GENERATIVE AI</td>
+                </tr>
+                <tr>
+                    <td><b>DistilBERT</b></td>
+                    <td>66M</td>
+                    <td>~264 MB (FP32)</td>
+                    <td>GLUE 77.0 (97% of BERT-base)</td>
+                    <td>410 s on a full STS-B pass, CPU, batch size 1</td>
+                </tr>
+                <tr class="ref">
+                    <td>BERT-base (reference)</td>
+                    <td>110M</td>
+                    <td>~440 MB (FP32)</td>
+                    <td>GLUE 79.5</td>
+                    <td>668 s, same test</td>
+                </tr>
+                <tr>
+                    <td><b>Llama 3.1 8B</b></td>
+                    <td>8B</td>
+                    <td>~16 GB (FP16)</td>
+                    <td>MMLU 66.7 (base, 5-shot)</td>
+                    <td>~16 GFLOPs per generated token (calc, 2 × params)</td>
+                </tr>
+                <tr class="ref">
+                    <td>Llama 3.1 70B (reference)</td>
+                    <td>70B</td>
+                    <td>~140 GB (FP16)</td>
+                    <td>MMLU 79.3</td>
+                    <td>~140 GFLOPs per token (calc)</td>
+                </tr>
+                <tr class="ref">
+                    <td>Llama 3.1 405B (reference)</td>
+                    <td>405B</td>
+                    <td>~810 GB (FP16)</td>
+                    <td>MMLU 85.2</td>
+                    <td>~810 GFLOPs per token (calc)</td>
+                </tr>
+                <tr class="dom">
+                    <td colspan="5">🖼️ COMPUTER VISION (ImageNet-1K)</td>
+                </tr>
+                <tr>
+                    <td><b>MobileNetV3-Large</b></td>
+                    <td>5.5M</td>
+                    <td>~22 MB (FP32)</td>
+                    <td>Top-1 74.0% (75.3% with newer weights)</td>
+                    <td>0.22 GFLOPs per image</td>
+                </tr>
+                <tr>
+                    <td><b>EfficientNet-B0</b></td>
+                    <td>5.3M</td>
+                    <td>~21 MB (FP32)</td>
+                    <td>Top-1 77.7%</td>
+                    <td>0.39 GFLOPs per image</td>
+                </tr>
+                <tr class="ref">
+                    <td>EfficientNet-B7 (reference)</td>
+                    <td>66.3M</td>
+                    <td>~265 MB (FP32)</td>
+                    <td>Top-1 84.1%</td>
+                    <td>37.75 GFLOPs per image</td>
+                </tr>
+                <tr class="dom">
+                    <td colspan="5">📊 TABULAR DATA</td>
+                </tr>
+                <tr>
+                    <td><b>TabPFN</b> (v2 / 2.5)</td>
+                    <td>Pre-trained transformer; data limits: up to 10,000 rows × 500 features (v2), 50,000 × 2,000
+                        (2.5)</td>
+                    <td>Needs a GPU for large inputs (2.5 tested on an H100)</td>
+                    <td>Outperforms gradient-boosted trees tuned for 4 h on benchmarks</td>
+                    <td>2.8 s to beat a 4-hour tuned ensemble (5,140× faster); no per-dataset training</td>
+                </tr>
+                <tr>
+                    <td><b>XGBoost</b></td>
+                    <td>Small tree ensemble (size depends on the number of trees)</td>
+                    <td>Typically megabytes; runs on a CPU</td>
+                    <td>Strong baseline; tree models often beat deep learning on typical tabular data</td>
+                    <td>Fast to train and predict; best results need hyperparameter tuning</td>
+                </tr>
+            </table>
+        </div>
+        <p class="note">Vision speed is compute per image (GFLOPs), not measured latency, because real latency depends
+            on hardware. Memory = parameters × bytes per weight (4 for FP32, 2 for FP16), weights only; running a model
+            needs extra memory (for Llama 3.1 8B, the key-value cache adds about 2 GB at 16K tokens of context).</p>
+
+        <h2>What Does Extra Size Buy?</h2>
+        <p>Comparing each model with its larger sibling shows diminishing returns:</p>
+        <div class="gain">
+            <div><b>DistilBERT vs BERT-base</b>−40% parameters and ~39% less CPU time (410 s vs 668 s), for −2.5 GLUE
+                points.</div>
+            <div><b>Llama 8B → 70B → 405B</b>+12.6 MMLU points for 8.75× the parameters, then only +5.9 points for
+                another 5.8×.</div>
+            <div><b>MobileNetV3 → EfficientNet-B0</b>+3.7 top-1 points for about 1.8× the compute: a cheap upgrade.
+            </div>
+            <div><b>EfficientNet-B0 → B7</b>+6.4 top-1 points for about 97× the compute: costly for the gain.</div>
+            <div><b>TabPFN vs tuned GBDT</b>Higher accuracy on small data in seconds, instead of hours of tuning.</div>
+        </div>
+
+        <h2>Decision Matrix</h2>
+        <div class="scroll">
+            <table class="m">
+                <tr>
+                    <th>Model</th>
+                    <th>📦 Model size</th>
+                    <th>🎯 Accuracy</th>
+                    <th>⚡ Speed</th>
+                    <th>🔍 Explainability</th>
+                    <th>🧩 Other considerations</th>
+                </tr>
+                <tr class="dom">
+                    <td colspan="6">📝 NLP / GENERATIVE AI</td>
+                </tr>
+                <tr>
+                    <td><b>DistilBERT</b></td>
+                    <td><span class="chip g">Small</span><br>66M</td>
+                    <td><span class="chip y">Good</span><br>97% of BERT-base</td>
+                    <td><span class="chip g">Fast</span><br>~39% less CPU time than BERT</td>
+                    <td><span class="chip y">Medium</span><br>Attention views, LIME/SHAP; attention is not a faithful
+                        explanation</td>
+                    <td>Easy to integrate via Hugging Face; ideal for classification and embeddings on CPUs; does not
+                        generate text.</td>
+                </tr>
+                <tr>
+                    <td><b>Llama 3.1 8B</b></td>
+                    <td><span class="chip y">Medium</span><br>~16 GB (FP16)</td>
+                    <td><span class="chip y">Moderate</span><br>MMLU 66.7</td>
+                    <td><span class="chip y">Moderate</span><br>Needs a GPU for comfortable speed</td>
+                    <td><span class="chip r">Low</span><br>Open weights allow research tools, but no simple explanation
+                    </td>
+                    <td>Open weights, 128K context; fine-tunable with LoRA (~16 GB) or QLoRA (~6 GB). Pre-training alone
+                        used 1.46M GPU-hours (420 t CO₂e); you reuse that cost.</td>
+                </tr>
+                <tr class="ref">
+                    <td>Llama 3.1 405B</td>
+                    <td><span class="chip r">Very large</span></td>
+                    <td><span class="chip g">High</span></td>
+                    <td><span class="chip r">Slow</span></td>
+                    <td><span class="chip r">Low</span></td>
+                    <td>Multi-GPU serving; often used for synthetic data or distillation.</td>
+                </tr>
+                <tr class="dom">
+                    <td colspan="6">🖼️ COMPUTER VISION</td>
+                </tr>
+                <tr>
+                    <td><b>MobileNetV3-Large</b></td>
+                    <td><span class="chip g">Tiny</span><br>5.5M</td>
+                    <td><span class="chip y">Moderate</span><br>74.0%</td>
+                    <td><span class="chip g">Very fast</span><br>0.22 GFLOPs</td>
+                    <td><span class="chip y">Medium</span><br>Grad-CAM heatmaps</td>
+                    <td>Built for phones and edge devices; a quantized version is available in torchvision; lowest
+                        energy per image here.</td>
+                </tr>
+                <tr>
+                    <td><b>EfficientNet-B0</b></td>
+                    <td><span class="chip g">Tiny</span><br>5.3M</td>
+                    <td><span class="chip g">Good</span><br>77.7%</td>
+                    <td><span class="chip g">Fast</span><br>0.39 GFLOPs</td>
+                    <td><span class="chip y">Medium</span><br>Grad-CAM heatmaps</td>
+                    <td>Best accuracy per unit of compute at this size; scales up through B1–B7 when more accuracy is
+                        needed.</td>
+                </tr>
+                <tr class="ref">
+                    <td>EfficientNet-B7</td>
+                    <td><span class="chip y">Medium</span></td>
+                    <td><span class="chip g">High</span></td>
+                    <td><span class="chip r">Slow</span></td>
+                    <td><span class="chip y">Medium</span></td>
+                    <td>Best for offline or batch jobs where accuracy outweighs cost.</td>
+                </tr>
+                <tr class="dom">
+                    <td colspan="6">📊 TABULAR DATA</td>
+                </tr>
+                <tr>
+                    <td><b>TabPFN</b></td>
+                    <td><span class="chip y">Moderate</span><br>Limited by dataset size, not parameters</td>
+                    <td><span class="chip g">Very high</span><br>on small data</td>
+                    <td><span class="chip g">Fast to fit</span><br>No training; but inference needs a GPU for big inputs
+                    </td>
+                    <td><span class="chip y">Low–medium</span><br>Black-box transformer; needs post-hoc explanations
+                    </td>
+                    <td>Excellent when data is scarce. Check the TabPFN-2.5 license terms before commercial use.</td>
+                </tr>
+                <tr>
+                    <td><b>XGBoost</b></td>
+                    <td><span class="chip g">Small</span></td>
+                    <td><span class="chip g">Strong</span><br>(slightly behind TabPFN on small data)</td>
+                    <td><span class="chip g">Fast</span><br>Cheap CPU training and prediction</td>
+                    <td><span class="chip g">High</span><br>Feature importance and exact TreeSHAP values</td>
+                    <td>Mature, widely supported, scales to large data; low energy; needs some tuning.</td>
+                </tr>
+            </table>
+        </div>
+
+        <h2>Analysis</h2>
+        <div class="cards">
+            <div class="card">
+                <h3>NLP / Generative AI</h3>
+                <p><b class="p">DistilBERT</b> gives up about 2.5 GLUE points for much lower cost, which is a good trade
+                    for classification, search, and sentiment. Its weakness is that it cannot generate text. <b
+                        class="p">Llama 3.1 8B</b> adds generation and long context at the price of GPU memory and low
+                    explainability. Going from 8B to 405B keeps raising accuracy but at steeply rising cost, and none of
+                    these language models explain themselves; they depend on external testing and interpretability
+                    research.</p>
+            </div>
+            <div class="card v">
+                <h3>Vision</h3>
+                <p><b class="p">MobileNetV3-Large</b> and <b class="p">EfficientNet-B0</b> are both tiny (about 5M
+                    parameters). B0 is about 3.7 points more accurate for about 1.8× the compute, so MobileNet wins when
+                    every millisecond or milliwatt counts, and B0 wins when accuracy matters. B7 shows the limit of
+                    scaling. Explainability is moderate for all: Grad-CAM heatmaps show where a CNN looked but not why
+                    it decided.</p>
+            </div>
+            <div class="card t">
+                <h3>Tabular</h3>
+                <p><b class="p">XGBoost</b> is the explainable workhorse: fast, CPU-friendly, and supported by exact
+                    TreeSHAP explanations. <b class="p">TabPFN</b> is the accuracy leader on small datasets and removes
+                    tuning time, but its data-size limits, GPU needs, and weaker explainability are real costs. For
+                    large datasets or audit-heavy decisions, XGBoost remains the safer default.</p>
+            </div>
+        </div>
+
+        <h2>Recommendations by Scenario</h2>
+        <div class="scroll">
+            <table class="s">
+                <tr>
+                    <th>Domain</th>
+                    <th>Scenario</th>
+                    <th>Recommended</th>
+                    <th>Why</th>
+                </tr>
+                <tr>
+                    <td>NLP</td>
+                    <td>Classify or search text on CPUs or at low cost</td>
+                    <td>DistilBERT</td>
+                    <td>Small and fast, with nearly BERT-level accuracy.</td>
+                </tr>
+                <tr>
+                    <td>Gen AI</td>
+                    <td>Private chatbot or assistant on a single GPU</td>
+                    <td>Llama 3.1 8B (quantized if memory is tight)</td>
+                    <td>Open weights, fine-tunable cheaply; accept lower accuracy.</td>
+                </tr>
+                <tr>
+                    <td>Gen AI</td>
+                    <td>Highest quality, with budget for infrastructure</td>
+                    <td>Llama 3.1 70B/405B or a hosted frontier model</td>
+                    <td>Accuracy gains continue, but cost and opacity rise.</td>
+                </tr>
+                <tr>
+                    <td>Vision</td>
+                    <td>Real-time or on-device (phone, camera)</td>
+                    <td>MobileNetV3-Large</td>
+                    <td>Lowest compute and energy; quantized builds available.</td>
+                </tr>
+                <tr>
+                    <td>Vision</td>
+                    <td>Balanced server-side classification</td>
+                    <td>EfficientNet-B0 (or B1–B3)</td>
+                    <td>Best accuracy for its small footprint.</td>
+                </tr>
+                <tr>
+                    <td>Vision</td>
+                    <td>Offline, accuracy-critical analysis</td>
+                    <td>EfficientNet-B7</td>
+                    <td>Top accuracy when speed does not matter.</td>
+                </tr>
+                <tr>
+                    <td>Tabular</td>
+                    <td>Small dataset (≤10,000 rows), accuracy first</td>
+                    <td>TabPFN</td>
+                    <td>Strong results in seconds without tuning.</td>
+                </tr>
+                <tr>
+                    <td>Tabular</td>
+                    <td>Large data, regulated or audited decisions</td>
+                    <td>XGBoost + SHAP</td>
+                    <td>Fast, inexpensive, and explainable.</td>
+                </tr>
+            </table>
+        </div>
+
+        <h2>Conclusion</h2>
+        <div class="callout">Across all three domains, accuracy gains cost more and more compute, and the extra cost
+            often comes with less explainability. The smaller choices (DistilBERT, MobileNetV3, EfficientNet-B0,
+            XGBoost) deliver most of the performance for a fraction of the resources, while larger models make sense
+            only when the last few points of accuracy justify the cost. The practical rule is to start with the smallest
+            model that meets the accuracy target, then check speed, hardware, energy, and explainability requirements
+            before scaling up. The best model is the one that fits the task, the budget, and the level of accountability
+            the application demands.</div>
+        <p class="note">Limits of this study: benchmarks differ by domain and training recipe, speed numbers come from
+            different sources and hardware, and the ratings are my own judgment. Rerun your own tests on your data and
+            hardware before deciding.</p>
+
+        <h2>Sources</h2>
+        <ol class="src">
+            <li>Sanh, V., et al. (2019). DistilBERT, a distilled version of BERT. <a
+                    href="https://arxiv.org/abs/1910.01108">arXiv:1910.01108</a>; Devlin, J., et al. (2018). BERT. <a
+                    href="https://arxiv.org/abs/1810.04805">arXiv:1810.04805</a></li>
+            <li>Meta. Llama 3.1 Model Card (benchmarks, GPU hours, emissions), as reproduced in <a
+                    href="https://docs.api.nvidia.com/nim/reference/meta-llama-3_1-405b">NVIDIA NIM docs</a>; Hugging
+                Face, “Llama 3.1 – 405B, 70B &amp; 8B.” <a
+                    href="https://huggingface.co/blog/llama31">huggingface.co</a>; Llama Team (2024). <a
+                    href="https://arxiv.org/abs/2407.21783">arXiv:2407.21783</a></li>
+            <li>PyTorch. TorchVision models and pre-trained weights (accuracy, parameters, GFLOPs). <a
+                    href="https://docs.pytorch.org/vision/stable/models.html">docs.pytorch.org</a>; Howard, A., et al.
+                (2019). MobileNetV3. <a href="https://arxiv.org/abs/1905.02244">arXiv:1905.02244</a>; Tan, M., &amp; Le,
+                Q. (2019). EfficientNet. <a href="https://arxiv.org/abs/1905.11946">arXiv:1905.11946</a></li>
+            <li>Hollmann, N., et al. (2025). Accurate predictions on small data with a tabular foundation model.
+                <i>Nature, 637</i>, 319–326. <a
+                    href="https://doi.org/10.1038/s41586-024-08328-6">doi:10.1038/s41586-024-08328-6</a>; Prior Labs
+                (2025). TabPFN-2.5. <a href="https://arxiv.org/abs/2511.08667">arXiv:2511.08667</a></li>
+            <li>Chen, T., &amp; Guestrin, C. (2016). XGBoost. <a
+                    href="https://doi.org/10.1145/2939672.2939785">doi:10.1145/2939672.2939785</a>; Grinsztajn, L., et
+                al. (2022). Why do tree-based models still outperform deep learning on tabular data? <a
+                    href="https://arxiv.org/abs/2207.08815">arXiv:2207.08815</a></li>
+            <li>Explainability: Lundberg, S., et al. (2020). From local explanations to global understanding with
+                explainable AI for trees. <i>Nature Machine Intelligence, 2</i>. <a
+                    href="https://doi.org/10.1038/s42256-019-0138-9">doi</a>; Selvaraju, R., et al. (2017). Grad-CAM. <a
+                    href="https://arxiv.org/abs/1610.02391">arXiv:1610.02391</a>; Jain, S., &amp; Wallace, B. (2019).
+                Attention is not explanation. <a href="https://arxiv.org/abs/1902.10186">arXiv:1902.10186</a></li>
+        </ol>
+
+        <div class="back"><a href="index.html">← Back to Portfolio</a></div>
+    </div>
+</body>
+
+</html>
